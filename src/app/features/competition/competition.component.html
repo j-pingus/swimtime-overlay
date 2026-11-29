@@ -6,6 +6,19 @@
     } @else {
       <h1>Competition</h1>
     }
+    <button
+      class="btn-load"
+      [class.btn-load--ok]="loadState() === 'ok'"
+      [class.btn-load--err]="loadState() === 'error'"
+      [disabled]="loadState() === 'pending'"
+      (click)="loadMeetManager()"
+      title="Load Meet Manager data"
+    >
+      @if (loadState() === 'pending') { Loading… }
+      @else if (loadState() === 'ok') { ✓ Loaded }
+      @else if (loadState() === 'error') { ✗ Failed }
+      @else { Load Meet Manager }
+    </button>
   </header>
 
   @if (loading()) {

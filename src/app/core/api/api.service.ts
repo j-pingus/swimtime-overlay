@@ -100,4 +100,8 @@ export class ApiService {
       { headers: { 'Content-Type': 'application/json' } },
     );
   }
+
+  loadMeetManager(): Observable<{ status: string }> {
+    return this.http.post<{ status: string }>(`${this.base}/command/meetmanager/load`, null);
+  }
 }

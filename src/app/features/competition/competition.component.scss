@@ -7,13 +7,48 @@
 
 .page-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 1rem;
   margin-bottom: 2rem;
 
   h1 {
     font-size: 1.3rem;
     margin: 0;
+    flex: 1;
+  }
+}
+
+.btn-load {
+  font-size: 0.8rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 5px;
+  border: 1px solid #aaa;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+
+  &:hover:not(:disabled) {
+    border-color: #0070f3;
+    color: #0070f3;
+  }
+
+  &--ok {
+    background: #12b76a !important;
+    border-color: #12b76a !important;
+    color: #fff !important;
+  }
+
+  &--err {
+    background: #e00 !important;
+    border-color: #e00 !important;
+    color: #fff !important;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
   }
 }
 
