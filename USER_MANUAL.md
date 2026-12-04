@@ -87,16 +87,20 @@ This is the main control panel. It is split into four sections.
 
 ### Message type associations
 
-Rules that automatically switch the active layout when a Swimtime SSE message arrives.
+Rules that automatically switch the active layout when a Swimtime SSE message arrives. **The same message type can have multiple rules** — each fires independently when the message is received.
+
+A common pattern is two rules on the same message type: one that shows a layout immediately for a fixed duration, and a second that shows a different layout after a delay.
 
 | Field | Description |
 |-------|-------------|
-| **Message type** | The Swimtime event that triggers the switch (e.g. `START_LIST`, `HEAT_ARRIVED`, `CHRONO_START`). |
-| **Layout** | The layout to activate when that message fires. |
+| **Message type** | The Swimtime event that triggers the switch (e.g. `START_LIST`, `HEAT_ARRIVED`, `CHRONO_START`). The same type can appear in multiple rows. |
+| **Layout** | The layout to activate. Can be changed at any time using the dropdown on an existing rule. |
 | **Delay (s)** | Optional: wait this many seconds after the message before switching. Leave blank for immediate. |
 | **Duration (s)** | Optional: automatically revert (clear the active layout) after this many seconds. Leave blank to stay until the next rule fires. |
 
-Click **Add** to save a new rule. Click **×** on an existing rule to remove it.
+Click **Add** to save a new rule. Click **×** on an existing rule to remove it. When a message fires, all matching rules are scheduled simultaneously — their delays and durations run independently.
+
+**Syncing associations** — the **↑ / ☁ Sync rules** button (top-right of this section) publishes the entire ruleset to the central server. Other stations load it automatically on page open. Real-time sync via SSE (like layouts) requires **● Live** to be active.
 
 ### Layouts list
 
@@ -104,12 +108,23 @@ Click **Add** to save a new rule. Click **×** on an existing rule to remove it.
 |--------|-----|
 | **Create** | Type a name in the "New layout" form and click **Create**. |
 | **Activate** | Click **Use** — the render window immediately switches to this layout. The active layout shows a **● Active** badge. |
+| **Publish / Republish** | Click **↑** to publish the layout to the central server for the first time. Once saved the icon changes to **☁**. Click **☁** again to push your latest local changes back to the server. |
 | **Configure** | Click **Configure** — opens the config editor for that layout. |
 | **Preview render** | Click **▶** — opens the render view for that layout directly (without changing the active layout). |
 | **Clone** | Click **⎘** — duplicates the layout with all its features. |
 | **Export** | Click **↓** — downloads the layout as a `.json` file. |
 | **Import** | Click **Import** — loads a `.json` file exported from another session. |
-| **Delete** | Click **×** — asks for confirmation, then permanently removes the layout. |
+| **Delete** | Click **×** — asks for confirmation, then permanently removes the layout. Deleting a published layout (☁) also removes it from the server. |
+
+### Multi-user layout sync
+
+Layouts can be shared between multiple operator stations through the Swimtime server.
+
+**Publishing a layout** saves it centrally (the ↑ button). Any other station opening the layouts page will automatically receive layouts from the server that are not yet in their local browser — their local edits are never overwritten on page navigation.
+
+**Real-time sync is only active while Live mode is enabled (● Live).** When live, the app subscribes to a server-sent event stream. If another operator publishes or updates a layout on the server, your local copy is automatically replaced with the new version. If a layout is deleted from the server by another operator, your local copy is preserved but its icon reverts to ↑ (unpublished) so you can re-publish or discard it yourself.
+
+> **Summary:** ↑ = local only · ☁ = saved on server · real-time updates only flow while **● Live** is active.
 
 ---
 
