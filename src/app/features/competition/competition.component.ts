@@ -38,6 +38,7 @@ export class CompetitionComponent implements OnInit {
   protected loading = signal(true);
   protected error = signal<string | null>(null);
   protected actionStates = signal<Map<string, ActionRecord>>(new Map());
+  protected loadState = signal<'idle' | 'pending' | 'ok' | 'error'>('idle');
 
   ngOnInit(): void {
     this.api.getCompetitionInfo().subscribe({
@@ -138,6 +139,14 @@ export class CompetitionComponent implements OnInit {
     call().subscribe({
       next: () => this.setActionDone(key, 'ok'),
       error: () => this.setActionDone(key, 'error'),
+    });
+  }
+
+  protected loadMeetManager(): void {
+    this.loadState.set('pending');
+    this.api.loadMeetManager().subscribe({
+      next: () => this.loadState.set('ok'),
+      error: () => this.loadState.set('error'),
     });
   }
 
