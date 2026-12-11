@@ -1,13 +1,14 @@
 import {
-  Component, inject, input, output, signal,
+  Component, inject, input, output, signal, effect,
   viewChild, ElementRef, DestroyRef,
 } from '@angular/core';
 import {
   AnyFeature, ChronoFeature, ClockFeature, FlagFeature, GroupFeature, ImageFeature,
-  LaneFeature, PolygonFeature, RectFeature, TextFeature, TextAlign, HeatSource,
+  LaneFeature, PolygonFeature, RectFeature, TextFeature, TextAlign, HeatSource, SessionEventListFeature,
 } from '../../../core/models/layout.model';
 import { Competition, Lane } from '../../../core/models/domain.models';
 import { CompetitionStore } from '../../../core/services/competition.store';
+import { SessionEventsService } from '../../../core/services/session-events.service';
 import { resolveTemplate } from '../../../core/utils/template.util';
 import { flagUrl } from '../../../core/utils/flag.util';
 
@@ -25,6 +26,7 @@ export interface GroupBounds {
 })
 export class ZoneSurfaceComponent {
   private readonly competitionStore = inject(CompetitionStore);
+  private readonly sessionEventsService = inject(SessionEventsService);
   private readonly now = signal(Date.now());
   protected readonly clockNow = signal(new Date());
 
@@ -39,6 +41,14 @@ export class ZoneSurfaceComponent {
     const clockId = setInterval(() => this.clockNow.set(new Date()), 1000);
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => { clearInterval(chronoId); clearInterval(clockId); });
+
+    effect(() => {
+      for (const f of this.features()) {
+        if (f.type === 'sessioneventlist' && f.sessionNumber != null) {
+          this.sessionEventsService.loadEventRows(f.sessionNumber);
+        }
+      }
+    });
   }
 
   readonly features = input<AnyFeature[]>([]);
@@ -92,6 +102,20 @@ export class ZoneSurfaceComponent {
 
   protected asFlag(f: AnyFeature): FlagFeature | null {
     return f.type === 'flag' ? f : null;
+  }
+
+  protected asSessionEventList(f: AnyFeature): SessionEventListFeature | null {
+    return f.type === 'sessioneventlist' ? f : null;
+  }
+
+  protected sessionEventListRows(f: SessionEventListFeature): Array<{ y: number; text: string }> {
+    const rows = this.sessionEventsService.getEventRows(f.sessionNumber);
+    if (!rows.length) return [];
+    const rowH = f.height / rows.length;
+    return rows.map((row, i) => ({
+      y: f.y + (i + 0.5) * rowH,
+      text: resolveTemplate(f.template, row),
+    }));
   }
 
   protected clockHandLines(f: ClockFeature): {
@@ -173,13 +197,13 @@ export class ZoneSurfaceComponent {
     });
   }
 
-  protected textX(f: TextFeature | LaneFeature | ChronoFeature): number {
+  protected textX(f: TextFeature | LaneFeature | ChronoFeature | SessionEventListFeature): number {
     if (f.align === 'center') return f.x + f.width / 2;
     if (f.align === 'right') return f.x + f.width;
     return f.x;
   }
 
-  protected textAnchor(f: TextFeature | LaneFeature | ChronoFeature): string {
+  protected textAnchor(f: TextFeature | LaneFeature | ChronoFeature | SessionEventListFeature): string {
     const map: Record<TextAlign, string> = { left: 'start', center: 'middle', right: 'end' };
     return map[f.align];
   }
@@ -201,8 +225,8 @@ export class ZoneSurfaceComponent {
     return `rotate(${rotation}, ${cx}, ${cy})`;
   }
 
-  protected textTransform(f: TextFeature | LaneFeature): string | null {
-    const rotation = f.type === 'text' ? (f.rotation ?? 0) : 0;
+  protected textTransform(f: TextFeature | LaneFeature | SessionEventListFeature): string | null {
+    const rotation = (f.type === 'text' || f.type === 'sessioneventlist') ? (f.rotation ?? 0) : 0;
     if (!rotation) return null;
     const cx = f.x + f.width / 2;
     const cy = f.y + f.height / 2;

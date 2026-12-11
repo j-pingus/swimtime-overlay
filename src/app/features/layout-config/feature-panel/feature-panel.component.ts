@@ -1,9 +1,10 @@
-import { Component, computed, inject, input, output, signal, HostListener } from '@angular/core';
+import { Component, computed, inject, input, output, signal, HostListener, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CdkDragDrop, CdkDropList, CdkDrag, CdkDragHandle, moveItemInArray } from '@angular/cdk/drag-drop';
-import { AnyFeature, ChronoFeature, ClockFeature, FlagFeature, GroupFeature, ImageFeature, LaneFeature, PolygonFeature, RectFeature, TextFeature } from '../../../core/models/layout.model';
+import { AnyFeature, ChronoFeature, ClockFeature, FlagFeature, GroupFeature, ImageFeature, LaneFeature, PolygonFeature, RectFeature, TextFeature, SessionEventListFeature } from '../../../core/models/layout.model';
 import { FeatureClipboardService } from '../../../core/services/feature-clipboard.service';
 import { CompetitionStore } from '../../../core/services/competition.store';
+import { SessionEventsService, SessionEventRow } from '../../../core/services/session-events.service';
 import { findUnresolvedTokens } from '../../../core/utils/template.util';
 
 interface ListEntry {
@@ -21,6 +22,7 @@ interface ListEntry {
 export class FeaturePanelComponent {
   private readonly clipboard = inject(FeatureClipboardService);
   private readonly competitionStore = inject(CompetitionStore);
+  private readonly sessionEventsService = inject(SessionEventsService);
 
   readonly feature = input<AnyFeature | null>(null);
   readonly features = input<AnyFeature[]>([]);
@@ -127,6 +129,26 @@ export class FeaturePanelComponent {
   protected readonly flagFeature = computed(() => {
     const f = this.feature();
     return f?.type === 'flag' ? f : null;
+  });
+
+  protected readonly sessionEventListFeature = computed(() => {
+    const f = this.feature();
+    return f?.type === 'sessioneventlist' ? f : null;
+  });
+
+  protected readonly availableSessions = computed(() => this.sessionEventsService.sessions());
+
+  protected readonly sessionEventListTemplateErrors = computed(() => {
+    const sel = this.sessionEventListFeature();
+    if (!sel) return [];
+    const sample: SessionEventRow = { number: '1', distance: '100', stroke: 'Freestyle', category: 'Open', time: '09:00', heatsNumber: '12' };
+    return findUnresolvedTokens(sel.template, sample);
+  });
+
+  private readonly _loadSessionsEffect = effect(() => {
+    if (this.sessionEventListFeature()) {
+      this.sessionEventsService.loadSessions();
+    }
   });
 
   protected readonly flagLaneNumbers = computed((): number[] => {
@@ -256,6 +278,18 @@ export class FeaturePanelComponent {
     this.featureChange.emit({ ...f, ...partial } satisfies ClockFeature);
   }
 
+  patchSessionEventList(partial: Partial<SessionEventListFeature>): void {
+    const f = this.feature();
+    if (f?.type !== 'sessioneventlist') return;
+    this.featureChange.emit({ ...f, ...partial } satisfies SessionEventListFeature);
+  }
+
+  appendSessionEventListToken(token: string): void {
+    const f = this.sessionEventListFeature();
+    if (!f) return;
+    this.patchSessionEventList({ template: f.template + '${' + token + '}' });
+  }
+
   patchText(partial: Partial<TextFeature>): void {
     const f = this.feature();
     if (f?.type !== 'text') return;
@@ -344,7 +378,7 @@ export class FeaturePanelComponent {
   }
 
   private supportsRotation(f: AnyFeature): boolean {
-    return f.type === 'text' || f.type === 'image' || f.type === 'rect' || f.type === 'chrono' || f.type === 'flag';
+    return f.type === 'text' || f.type === 'image' || f.type === 'rect' || f.type === 'chrono' || f.type === 'flag' || f.type === 'sessioneventlist';
   }
 
   applyGroupRotation(newAngle: number): void {
@@ -442,7 +476,7 @@ export class FeaturePanelComponent {
 
   typeLabel(f: AnyFeature): string {
     const map: Record<string, string> = {
-      image: 'IMG', text: 'TXT', rect: 'RCT', lane: 'LAN', flag: 'FLG', generic: 'GEN', group: 'GRP', polygon: 'PLY', chrono: 'CHR', clock: 'CLK',
+      image: 'IMG', text: 'TXT', rect: 'RCT', lane: 'LAN', flag: 'FLG', generic: 'GEN', group: 'GRP', polygon: 'PLY', chrono: 'CHR', clock: 'CLK', sessioneventlist: 'SEL',
     };
     return map[f.type] ?? 'GEN';
   }

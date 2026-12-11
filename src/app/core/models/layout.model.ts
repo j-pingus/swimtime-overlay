@@ -1,4 +1,4 @@
-export const ALL_FEATURE_TYPES = ['generic', 'image', 'text', 'rect', 'lane', 'flag', 'group', 'polygon', 'chrono', 'clock'] as const;
+export const ALL_FEATURE_TYPES = ['generic', 'image', 'text', 'rect', 'lane', 'flag', 'group', 'polygon', 'chrono', 'clock', 'sessioneventlist'] as const;
 export type FeatureType = typeof ALL_FEATURE_TYPES[number];
 export type TextAlign = 'left' | 'center' | 'right';
 
@@ -136,7 +136,23 @@ export interface ClockFeature extends FeatureBase {
   secondHandWidth: number;
 }
 
-export type AnyFeature = GenericFeature | GroupFeature | ImageFeature | TextFeature | RectFeature | LaneFeature | FlagFeature | PolygonFeature | ChronoFeature | ClockFeature;
+export interface SessionEventListFeature extends FeatureBase {
+  type: 'sessioneventlist';
+  /** Session number to display. Null = no session selected yet. */
+  sessionNumber: number | null;
+  /** Template resolved per event row; $-patterns resolve against SessionEventRow. */
+  template: string;
+  fontSize: number;
+  color: string;
+  bold: boolean;
+  italic: boolean;
+  align: TextAlign;
+  outlineColor: string | null;
+  outlineWidth: number;
+  rotation?: number;
+}
+
+export type AnyFeature = GenericFeature | GroupFeature | ImageFeature | TextFeature | RectFeature | LaneFeature | FlagFeature | PolygonFeature | ChronoFeature | ClockFeature | SessionEventListFeature;
 
 /** Backward-compat alias used throughout the app. */
 export type BaseFeature = AnyFeature;

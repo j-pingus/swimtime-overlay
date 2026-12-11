@@ -92,6 +92,7 @@ export class LayoutConfigComponent {
         ] }
       : type === 'chrono' ? { ...base, type: 'chrono', fontSize: 60, color: '#ffffff', bold: false, italic: false, align: 'left' as const, outlineColor: null, outlineWidth: 2 }
       : type === 'clock'  ? { ...base, type: 'clock', color: '#ffffff', hourHandWidth: 12, minuteHandWidth: 8, secondHandWidth: 4 }
+      : type === 'sessioneventlist' ? { ...base, type: 'sessioneventlist', sessionNumber: null, template: '${number}  ${distance} ${stroke}  ${category}', fontSize: 40, color: '#ffffff', bold: false, italic: false, align: 'left' as const, outlineColor: null, outlineWidth: 2 }
       : { ...base, type: 'generic' };
 
     this.store.addFeature(layoutId, feature);

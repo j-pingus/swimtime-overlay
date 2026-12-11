@@ -8,7 +8,7 @@
   <!-- All clip paths hoisted here so <defs> is never inside a repeated element. -->
   <defs>
     @for (f of features(); track f.id) {
-      @if (f.type === 'text' || f.type === 'lane' || f.type === 'chrono') {
+      @if (f.type === 'text' || f.type === 'lane' || f.type === 'chrono' || f.type === 'sessioneventlist') {
         <clipPath [id]="'tc-' + f.id">
           <rect [attr.x]="f.x - 8" [attr.y]="f.y - 4" [attr.width]="f.width + 16" [attr.height]="f.height + 8" />
         </clipPath>
@@ -272,6 +272,34 @@
             >{{ chronoText(ch) }}</text>
           </g>
 
+        } @else if (asSessionEventList(f); as sel) {
+          <g [attr.transform]="textTransform(sel)">
+            <rect
+              [attr.x]="f.x" [attr.y]="f.y"
+              [attr.width]="f.width" [attr.height]="f.height"
+              class="text-bg"
+              (mousedown)="interactive() && onFeatClick($event, f)"
+            />
+            @for (row of sessionEventListRows(sel); track $index) {
+              <text
+                [attr.x]="textX(sel)"
+                [attr.y]="row.y"
+                dominant-baseline="central"
+                [attr.font-family]="fontFamily()"
+                [attr.font-size]="sel.fontSize"
+                [attr.fill]="sel.color"
+                [attr.font-weight]="sel.bold ? 'bold' : 'normal'"
+                [attr.font-style]="sel.italic ? 'italic' : 'normal'"
+                [attr.text-anchor]="textAnchor(sel)"
+                [attr.stroke]="sel.outlineColor ?? 'none'"
+                [attr.stroke-width]="sel.outlineColor ? sel.outlineWidth : 0"
+                [attr.clip-path]="'url(#tc-' + f.id + ')'"
+                style="paint-order: stroke fill"
+                class="text-content"
+              >{{ row.text }}</text>
+            }
+          </g>
+
         } @else {
           <rect
             [attr.x]="f.x" [attr.y]="f.y"
@@ -282,7 +310,7 @@
         }
 
         <!-- Label shown in config mode only; suppressed for text-like/rect/polygon/clock (their visuals speak for themselves) -->
-        @if (!asTextLike(f) && !asRect(f) && !asPolygon(f) && !asClock(f) && !asFlag(f)) {
+        @if (!asTextLike(f) && !asRect(f) && !asPolygon(f) && !asClock(f) && !asFlag(f) && !asSessionEventList(f)) {
           <text [attr.x]="f.x + 10" [attr.y]="f.y + 36" [attr.font-family]="fontFamily()" class="feature-label">
             {{ f.label }}
           </text>

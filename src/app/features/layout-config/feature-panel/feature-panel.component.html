@@ -5,14 +5,15 @@
 @if (feature(); as f) {
   <div class="panel">
     <h2>{{
-      f.type === 'group'   ? 'Group'
-      : f.type === 'image' ? 'Image'
-      : f.type === 'text'  ? 'Text'
-      : f.type === 'rect'  ? 'Rectangle'
-      : f.type === 'lane'  ? 'Lane text'
-      : f.type === 'flag'  ? 'Flag'
-      : f.type === 'chrono' ? 'Chrono'
-      : f.type === 'clock'  ? 'Clock'
+      f.type === 'group'            ? 'Group'
+      : f.type === 'image'          ? 'Image'
+      : f.type === 'text'           ? 'Text'
+      : f.type === 'rect'           ? 'Rectangle'
+      : f.type === 'lane'           ? 'Lane text'
+      : f.type === 'flag'           ? 'Flag'
+      : f.type === 'chrono'         ? 'Chrono'
+      : f.type === 'clock'          ? 'Clock'
+      : f.type === 'sessioneventlist' ? 'Session Event List'
       : 'Feature'
     }}</h2>
 
@@ -537,6 +538,96 @@
         <label>Opacity — {{ poly.bgOpacity }}%</label>
         <input type="range" [value]="poly.bgOpacity" min="0" max="100"
           (input)="patchPolygon({ bgOpacity: asNumber($any($event.target).value) })" />
+      </div>
+    }
+
+    @if (sessionEventListFeature(); as sel) {
+      <h3>Session</h3>
+
+      <div class="field">
+        <label>Session</label>
+        <select [value]="sel.sessionNumber ?? ''" (change)="patchSessionEventList({ sessionNumber: $any($event.target).value === '' ? null : +$any($event.target).value })">
+          <option value="">— select session —</option>
+          @for (s of availableSessions(); track s.number) {
+            <option [value]="s.number">{{ s.name || ('Session ' + s.number) }}</option>
+          }
+        </select>
+      </div>
+
+      <h3>Text</h3>
+
+      <div class="field">
+        <label>Template</label>
+        <textarea class="template-input"
+          [value]="sel.template"
+          (change)="patchSessionEventList({ template: $any($event.target).value })"
+        ></textarea>
+        @if (sessionEventListTemplateErrors().length > 0) {
+          <p class="template-error">Unknown variable{{ sessionEventListTemplateErrors().length > 1 ? 's' : '' }}: {{ sessionEventListTemplateErrors().join(', ') }}</p>
+        }
+      </div>
+
+      <details class="vars-ref">
+        <summary>Available variables</summary>
+        <ul>
+          <li><code>${{ '{' }}number{{ '}' }}</code><button class="btn-use-var" (click)="appendSessionEventListToken('number')">Use</button></li>
+          <li><code>${{ '{' }}distance{{ '}' }}</code><button class="btn-use-var" (click)="appendSessionEventListToken('distance')">Use</button></li>
+          <li><code>${{ '{' }}stroke{{ '}' }}</code><button class="btn-use-var" (click)="appendSessionEventListToken('stroke')">Use</button></li>
+          <li><code>${{ '{' }}category{{ '}' }}</code><button class="btn-use-var" (click)="appendSessionEventListToken('category')">Use</button></li>
+          <li><code>${{ '{' }}time{{ '}' }}</code><button class="btn-use-var" (click)="appendSessionEventListToken('time')">Use</button></li>
+          <li><code>${{ '{' }}heatsNumber{{ '}' }}</code><button class="btn-use-var" (click)="appendSessionEventListToken('heatsNumber')">Use</button></li>
+        </ul>
+      </details>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Font size</label>
+          <input type="number" [value]="sel.fontSize" min="1"
+            (change)="patchSessionEventList({ fontSize: asNumber($any($event.target).value) })" />
+        </div>
+        <div class="field field--color">
+          <label>Color</label>
+          <input type="color" [value]="sel.color"
+            (input)="patchSessionEventList({ color: $any($event.target).value })" />
+        </div>
+        <div class="field field--outline">
+          <label class="toggle-label">
+            <input type="checkbox" [checked]="sel.outlineColor !== null"
+              (change)="patchSessionEventList({ outlineColor: $any($event.target).checked ? '#000000' : null })" />
+            Outline
+          </label>
+          @if (sel.outlineColor !== null) {
+            <div class="outline-controls">
+              <input type="color" [value]="sel.outlineColor"
+                (input)="patchSessionEventList({ outlineColor: $any($event.target).value })" />
+              <input type="number" [value]="sel.outlineWidth" min="1" max="20"
+                (change)="patchSessionEventList({ outlineWidth: asNumber($any($event.target).value) })" />
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="style-row">
+        <button class="btn-style" [class.active]="sel.bold"
+          (click)="patchSessionEventList({ bold: !sel.bold })"><b>B</b></button>
+        <button class="btn-style" [class.active]="sel.italic"
+          (click)="patchSessionEventList({ italic: !sel.italic })"><i>I</i></button>
+        <div class="field field--rotation">
+          <label>Rotation</label>
+          <input type="number" [value]="sel.rotation ?? 0" min="-360" max="360"
+            (change)="patchSessionEventList({ rotation: asRotation($any($event.target).value) })" />
+          <span class="unit">°</span>
+        </div>
+      </div>
+
+      <h3>Alignment</h3>
+      <div class="align-row">
+        <button class="btn-align" [class.active]="sel.align === 'left'"
+          (click)="patchSessionEventList({ align: 'left' })">Left</button>
+        <button class="btn-align" [class.active]="sel.align === 'center'"
+          (click)="patchSessionEventList({ align: 'center' })">Center</button>
+        <button class="btn-align" [class.active]="sel.align === 'right'"
+          (click)="patchSessionEventList({ align: 'right' })">Right</button>
       </div>
     }
 

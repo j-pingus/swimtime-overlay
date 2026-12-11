@@ -67,6 +67,8 @@ export interface EventAndHeatDto {
   category?: string;
   distance?: string;
   startTime?: number;
+  /** Scheduled start time of the heat as a formatted string, e.g. "09:00". */
+  time?: string;
   lanes?: LaneDto[];
 }
 
